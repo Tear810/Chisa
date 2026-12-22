@@ -51,10 +51,10 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 	local: {
 		playlist: [
 			{
-				name: "使一颗心免于哀伤",
-				artist: "知更鸟 / HOYO-MiX / Chevy",
-				url: "/assets/music/使一颗心免于哀伤-哼唱.mp3",
-				cover: "/assets/music/cover/109951169585655912.webp",
+				name: "不散的夏之灯",
+				artist: "鸣潮先约电台 / Minase / Chelly",
+				url: "/assets/music/不散的夏之灯.mp3",
+				cover: "/assets/music/cover/不散的夏之灯.jpg",
 				lrc: "",
 			},
 		],

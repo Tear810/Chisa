@@ -27,6 +27,7 @@ export const zh_TW: Translation = {
 	[Key.allCategories]: "全部分類",
 	[Key.allTags]: "全部標籤",
 	[Key.allSeries]: "全部系列",
+	[Key.allPosts]: "全部文章",
 	[Key.recentPosts]: "最新文章",
 	[Key.postList]: "文章列表",
 	[Key.tableOfContents]: "文章目錄",

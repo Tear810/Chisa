@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -91,6 +92,15 @@ const foldOnFilter = collapseAllButFirst;
         <span id="archive-filter-count"></span> <span id="archive-filter-count-label"></span>
       </div>
     </div>
+  </div>
+
+  {/* 空状态：无文章或筛选后无匹配结果时显示 */}
+  <div id="archive-empty" class="py-6 text-center" hidden={groups.length > 0}>
+    <Icon
+      name="material-symbols:archive"
+      class="text-5xl text-30 mx-auto mb-4"
+    />
+    <p class="text-30">{i18n(I18nKey.noData)}</p>
   </div>
 
   {groups.map((group, groupIndex) => {
@@ -268,6 +278,10 @@ const foldOnFilter = collapseAllButFirst;
         const shouldCollapse = foldOnFilter && index > 0;
         this.setBlockCollapsed(block, shouldCollapse);
       });
+
+      // 筛选后没有可见文章时显示空状态
+      const emptyEl = this.querySelector("#archive-empty");
+      if (emptyEl) emptyEl.hidden = totalVisible > 0;
 
       // 填充并显示筛选头部
       this.renderFilterHeader(tags, categories, uncategorized, totalVisible);

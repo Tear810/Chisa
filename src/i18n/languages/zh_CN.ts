@@ -4,7 +4,7 @@ import type { Translation } from "../translation";
 export const zh_CN: Translation = {
 	[Key.home]: "主页",
 	[Key.about]: "关于我",
-	[Key.archive]: "归档",
+	[Key.archive]: "唯一の净土",
 	[Key.search]: "搜索",
 	[Key.searchNoResults]: "找不到相关结果。",
 	[Key.searchTypeSomething]: "请输入搜索关键词。",
@@ -22,11 +22,12 @@ export const zh_CN: Translation = {
 	[Key.navLinks]: "链接",
 	[Key.all]: "全部",
 
-	[Key.tags]: "标签",
-	[Key.categories]: "分类",
+	[Key.tags]: "C",
+	[Key.categories]: "哲学",
 	[Key.allCategories]: "全部分类",
 	[Key.allTags]: "全部标签",
 	[Key.allSeries]: "全部系列",
+	[Key.allPosts]: "全部文章",
 	[Key.recentPosts]: "最新文章",
 	[Key.postList]: "文章列表",
 	[Key.tableOfContents]: "文章目录",
@@ -365,7 +366,7 @@ export const zh_CN: Translation = {
 	[Key.noRandomPosts]: "暂无随机文章",
 
 	// 文章系列
-	[Key.series]: "系列",
+	[Key.series]: "D",
 	[Key.seriesPartOf]: "所属系列",
 	[Key.seriesPart]: "第 {n} 篇",
 	[Key.seriesThisArticle]: "本文",

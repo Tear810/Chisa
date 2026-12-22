@@ -3,8 +3,19 @@ import ArchivePanel from "@components/controls/ArchivePanel.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
+import { getSortedPostsList } from "@/utils/content-utils";
+
+const totalPosts = (await getSortedPostsList()).length;
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)}>
+  <div class="card-base px-8 py-6 mb-4">
+    <div class="text-2xl font-bold text-(--primary) mb-2">
+      {i18n(I18nKey.archive)}
+    </div>
+    <p class="text-30 text-sm">
+      {i18n(I18nKey.allPosts)} · {totalPosts} {i18n(I18nKey.postsCount)}
+    </p>
+  </div>
   <ArchivePanel />
 </MainGridLayout>

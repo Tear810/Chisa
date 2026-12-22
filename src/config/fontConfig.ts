@@ -30,28 +30,92 @@ export const fontsList: FontDefinition[] = [
 	{
 		name: "Zen Maru Gothic",
 		cssVariable: "--font-zen-maru-gothic",
-		provider: "fontsource",
-		weights: ["300", "400", "500", "600", "700"],
+		provider: "local",
+		weights: ["300", "400", "500", "700"],
 		styles: ["normal"],
-		subsets: ["latin", "cyrillic"],
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/ZenMaruGothic-300.woff2"],
+					weight: "300",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/ZenMaruGothic-400.woff2"],
+					weight: "400",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/ZenMaruGothic-500.woff2"],
+					weight: "500",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/ZenMaruGothic-700.woff2"],
+					weight: "700",
+					style: "normal",
+				},
+			],
+		},
 		fallbacks: ["sans-serif"],
 	},
 	{
 		name: "Inter",
 		cssVariable: "--font-inter",
-		provider: "fontsource",
+		provider: "local",
 		weights: ["300", "400", "500", "600", "700"],
 		styles: ["normal"],
-		subsets: ["latin", "cyrillic"],
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/Inter-300.woff2"],
+					weight: "300",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/Inter-400.woff2"],
+					weight: "400",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/Inter-500.woff2"],
+					weight: "500",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/Inter-600.woff2"],
+					weight: "600",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/Inter-700.woff2"],
+					weight: "700",
+					style: "normal",
+				},
+			],
+		},
 		fallbacks: ["sans-serif"],
 	},
 	{
 		name: "JetBrains Mono",
 		cssVariable: "--font-jetbrains-mono",
-		provider: "fontsource",
+		provider: "local",
 		weights: ["400", "700"],
 		styles: ["normal"],
-		subsets: ["latin", "cyrillic"],
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/JetBrainsMono-400.woff2"],
+					weight: "400",
+					style: "normal",
+				},
+				{
+					src: ["./public/assets/fonts/JetBrainsMono-700.woff2"],
+					weight: "700",
+					style: "normal",
+				},
+			],
+		},
 		fallbacks: [
 			"ui-monospace",
 			"SFMono-Regular",

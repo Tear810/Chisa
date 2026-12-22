@@ -151,22 +151,22 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:home",
 	},
 	Archive: {
-		name: "归档",
+		name: "唯一の净土",
 		url: "/archive/",
-		icon: "material-symbols:archive",
+		icon: "mdi:pi",
 	},
 	Categories: {
-		name: "分类",
+		name: "哲学",
 		url: "/categories/",
-		icon: "material-symbols:folder-open-rounded",
+		icon: "material-symbols:book-2-rounded",
 	},
 	Tags: {
-		name: "标签",
+		name: "C",
 		url: "/tags/",
 		icon: "material-symbols:tag-rounded",
 	},
 	Series: {
-		name: "系列",
+		name: "D",
 		url: "/series/",
 		icon: "material-symbols:layers",
 	},

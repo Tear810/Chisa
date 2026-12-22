@@ -2,7 +2,7 @@
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { Icon } from "astro-icon/components";
-import { getCategoryList, getSortedPostsList } from "@/utils/content-utils";
+import { getSortedPostsList } from "@/utils/content-utils";
 import { url } from "@/utils/url-utils";
 
 interface Props {
@@ -11,10 +11,11 @@ interface Props {
 
 const { currentPostCategory } = Astro.props as Props;
 
-const categories = await getCategoryList();
 const totalPosts = (await getSortedPostsList()).length;
 const homeUrl = url("/");
 const archiveUrl = url("/archive/");
+const categoriesUrl = url("/categories/");
+const categoryShortcutLabel = i18n(I18nKey.categories);
 
 // 服务端计算初始高亮 pill（首屏无需等 JS）。
 // 查询串筛选（?category=/?tag=/?uncategorized）在静态页构建期不可知，
@@ -48,86 +49,126 @@ function initialActive(categoryName: string): {
   data-archive-path={archiveUrl}
   data-current-post-category={currentPostCategory || ""}
 >
-  <div class="category-bar-inner flex gap-2">
-    <a
-      href={homeUrl}
-      class="category-pill focus-ring-inset text-sm px-3 py-1.5 shrink-0
-             transition-colors duration-150 ease-out flex items-center justify-center"
-      data-category-name=""
-      data-active={initialActive("").active ? "" : undefined}
-      aria-label={i18n(I18nKey.home)}
-    >
-      <Icon name="material-symbols:home" class="text-lg" />
-    </a>
+  <div class="category-bar-inner flex items-center gap-2">
     <a
       href={archiveUrl}
-      class="category-pill focus-ring-inset text-sm px-4 py-1.5 whitespace-nowrap shrink-0
+      class="category-pill category-archive focus-ring-inset text-sm px-3.5 py-1.5 whitespace-nowrap shrink-0
              transition-colors duration-150 ease-out flex items-center justify-center"
       data-category-name="__archive__"
       data-active={initialActive("__archive__").active ? "" : undefined}
     >
-      {i18n(I18nKey.archive)}
+      <Icon name="mdi:pi" class="pill-icon text-[1.05rem]" />
+      <span>{i18n(I18nKey.archive)}</span>
       <span class="pill-count">{totalPosts}</span>
     </a>
-    <div class="category-divider shrink-0"></div>
-    <div class="scroll-area relative">
-      <div class="scroll-fade scroll-fade-left" aria-hidden="true"></div>
-      <div class="category-scroll flex gap-2 overflow-x-auto">
-        {
-          categories.map((cat) => {
-            const active = initialActive(cat.name);
-            return (
-            <a
-              href={cat.url}
-              class="category-pill focus-ring-inset text-sm px-4 py-1.5 whitespace-nowrap
-                     transition-colors duration-150 ease-out flex items-center justify-center"
-              data-category-name={cat.name}
-              data-active={active.active ? "" : undefined}
-              data-soft-active={active.soft ? "" : undefined}
-            >
-              {cat.name}
-              <span class="pill-count">{cat.count}</span>
-            </a>
-            );
-          })
-        }
-      </div>
-      <div class="scroll-fade scroll-fade-right" aria-hidden="true"></div>
-    </div>
-    <div class="category-divider shrink-0 more-divider" aria-hidden="true"></div>
     <a
-      href={url("/categories/")}
-      class="category-pill focus-ring-inset text-sm px-3 py-1.5 shrink-0
-             transition-colors duration-150 ease-out flex items-center justify-center gap-1"
+      href={categoriesUrl}
+      class="category-pill category-index focus-ring-inset text-sm px-3.5 py-1.5 shrink-0
+             transition-colors duration-150 ease-out flex items-center justify-center"
       data-category-name="__categories__"
       data-active={initialActive("__categories__").active ? "" : undefined}
-      aria-label={i18n(I18nKey.more)}
+      aria-label={categoryShortcutLabel}
     >
-      <span>{i18n(I18nKey.more)}</span>
-      <Icon name="fa7-solid:chevron-right" class="text-sm" />
+      <Icon
+        name="material-symbols:book-2-rounded"
+        class="pill-icon text-[1.05rem]"
+      />
+      <span>{categoryShortcutLabel}</span>
+      <span class="pill-count">{totalPosts}</span>
     </a>
   </div>
 </div>
 
 <style>
-  .category-bar .category-pill {
-    border: none;
-  }
   .category-bar {
     margin-bottom: 1rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--primary) 13%, var(--line-divider));
+    background:
+      radial-gradient(120% 180% at 0% 50%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 48%),
+      linear-gradient(135deg, color-mix(in srgb, var(--primary) 4%, var(--card-bg)), var(--card-bg) 58%);
+    box-shadow: 0 14px 32px -26px color-mix(in srgb, var(--primary) 70%, transparent);
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .category-bar .category-pill {
+    border: none;
+    min-height: 2.25rem;
+    gap: 0.4rem;
+    letter-spacing: 0.01em;
+  }
+  .category-home {
+    width: 2.25rem;
+    padding: 0;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+  .category-home:hover {
+    transform: translateY(-1px);
+  }
+  .category-home[data-active],
+  .category-home[data-active]:hover {
+    color: white;
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 78%, white));
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--primary) 75%, transparent);
+    opacity: 1;
+  }
+  .category-archive {
+    font-weight: 600;
+  }
+  .category-archive:not([data-active]) {
+    color: color-mix(in srgb, var(--primary) 82%, var(--btn-content));
+    background: color-mix(in srgb, var(--primary) 7%, var(--card-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+  .category-archive:not([data-active]):hover {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 13%, var(--card-bg));
+  }
+  .category-index {
+    font-weight: 600;
+    color: color-mix(in srgb, var(--primary) 82%, var(--btn-content));
+    background: color-mix(in srgb, var(--primary) 7%, var(--card-bg));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+  .category-index:hover {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 13%, var(--card-bg));
+    transform: translateY(-1px);
+  }
+  .category-index[data-active],
+  .category-index[data-active]:hover {
+    color: white;
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 78%, white));
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--primary) 75%, transparent);
+    opacity: 1;
+  }
+  .category-dynamic {
+    font-weight: 500;
+  }
+  .pill-icon {
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+  .category-dynamic .pill-icon {
+    opacity: 0.65;
+  }
+  .category-bar .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    line-height: 1.25;
+    padding: 0.08rem 0.38rem;
+    font-variant-numeric: tabular-nums;
   }
   .category-divider {
     width: 1px;
     align-self: stretch;
     background: var(--line-divider);
-    opacity: 0.5;
-  }
-  .more-divider {
-    opacity: 0;
-    transition: opacity 300ms ease-in-out;
-  }
-  .more-divider[data-visible] {
-    opacity: 0.5;
+    opacity: 0.6;
   }
   .scroll-area {
     flex: 1;
@@ -399,15 +440,6 @@ function initialActive(categoryName: string): {
       fadeRight.removeAttribute("data-visible");
     }
 
-    // 分类溢出时显示"更多"按钮前的分割线
-    const moreDivider = bar.querySelector<HTMLElement>(".more-divider");
-    if (moreDivider) {
-      if (hasOverflow) {
-        moreDivider.setAttribute("data-visible", "");
-      } else {
-        moreDivider.removeAttribute("data-visible");
-      }
-    }
   }
 
   updateCategoryBar();

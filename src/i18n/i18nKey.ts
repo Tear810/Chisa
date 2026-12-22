@@ -23,6 +23,7 @@ enum I18nKey {
 	allCategories = "allCategories",
 	allTags = "allTags",
 	allSeries = "allSeries",
+	allPosts = "allPosts",
 	recentPosts = "recentPosts",
 	postList = "postList",
 	tableOfContents = "tableOfContents",
