@@ -69,10 +69,10 @@ const adapter = process.env.CF_WORKERS
 
 // https://astro.build/config
 export default defineConfig({
-	// GitHub Pages 项目站点：https://Tear810.github.io/Firefly/
+	// GitHub Pages 项目站点：https://Tear810.github.io/Chisa/
 	site: "https://Tear810.github.io",
 
-	base: "/Firefly/",
+	base: "/Chisa/",
 	trailingSlash: "always",
 
 	// 字体配置 - 只加载实际使用的字体，跳过未引用的以加快构建
