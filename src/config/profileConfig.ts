@@ -45,5 +45,11 @@ export const profileConfig: ProfileConfig = {
 			url: "/atom/",
 			showName: false,
 		},
+		{
+			name: "知乎",
+			icon: "fa7-brands:zhihu",
+			url: "https://www.zhihu.com/people/eumenides-87-5",
+			showName: false,
+		},
 	],
 };
