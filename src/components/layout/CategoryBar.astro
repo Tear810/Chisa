@@ -11,11 +11,15 @@ interface Props {
 
 const { currentPostCategory } = Astro.props as Props;
 
-const totalPosts = (await getSortedPostsList()).length;
+const posts = await getSortedPostsList();
+const totalPosts = posts.length;
 const homeUrl = url("/");
 const archiveUrl = url("/archive/");
 const categoriesUrl = url("/categories/");
 const categoryShortcutLabel = i18n(I18nKey.categories);
+const categoryPostCount = posts.filter(
+	(post) => (post.data.category || "").trim() === categoryShortcutLabel,
+).length;
 
 // 服务端计算初始高亮 pill（首屏无需等 JS）。
 // 查询串筛选（?category=/?tag=/?uncategorized）在静态页构建期不可知，
@@ -74,7 +78,7 @@ function initialActive(categoryName: string): {
         class="pill-icon text-[1.05rem]"
       />
       <span>{categoryShortcutLabel}</span>
-      <span class="pill-count">{totalPosts}</span>
+      <span class="pill-count">{categoryPostCount}</span>
     </a>
   </div>
 </div>

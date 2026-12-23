@@ -7,35 +7,46 @@ import { getSortedPostsList } from "@/utils/content-utils";
 import { isDateOnly } from "@/utils/date-utils";
 import { getPostUrlBySlug } from "@/utils/url-utils";
 
-// 分类目录：按文章分类分组，结构与归档面板保持一致（可折叠分组 + 时间线文章列表）。
-const sortedPostsList = await getSortedPostsList();
+interface Props {
+	category?: string;
+}
 
-// 严格按发布时间倒序，与归档页一致。
+const { category = i18n(I18nKey.categories) } = Astro.props;
+
+// 分类目录：仅展示指定分类下的文章，按年份分组，结构与归档面板保持一致。
+const sortedPostsList = await getSortedPostsList();
 const posts = sortedPostsList
+	.filter((post) => (post.data.category || "").trim() === category)
 	.slice()
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
 const timezone = siteConfig.timezone || undefined;
+const yearFormatter = new Intl.DateTimeFormat("en-CA", {
+	year: "numeric",
+	timeZone: timezone,
+});
 const monthDayFormatter = new Intl.DateTimeFormat("en-CA", {
 	month: "2-digit",
 	day: "2-digit",
 	timeZone: timezone,
 });
 
-const grouped = new Map<string, typeof posts>();
-for (const post of posts) {
-	const name = post.data.category?.trim() || i18n(I18nKey.uncategorized);
-	if (!grouped.has(name)) grouped.set(name, []);
-	grouped.get(name)?.push(post);
+function getPostYear(date: Date): number {
+	if (isDateOnly(date)) {
+		return date.getUTCFullYear();
+	}
+	return Number(yearFormatter.format(date));
 }
 
+const grouped = new Map<number, typeof posts>();
+for (const post of posts) {
+	const year = getPostYear(post.data.published);
+	if (!grouped.has(year)) grouped.set(year, []);
+	grouped.get(year)?.push(post);
+}
 const groups = Array.from(grouped.entries())
-	.map(([name, groupPosts]) => ({ name, posts: groupPosts }))
-	.sort(
-		(a, b) =>
-			b.posts.length - a.posts.length ||
-			a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-	);
+	.map(([year, yearPosts]) => ({ year, posts: yearPosts }))
+	.sort((a, b) => b.year - a.year);
 
 const foldArticle = siteConfig.foldArticle !== false;
 const collapseAllButFirst = foldArticle && groups.length > 1;
@@ -59,7 +70,7 @@ function formatTag(tagList: string[]) {
     groups.length === 0 && (
       <div class="py-6 text-center">
         <Icon
-          name="material-symbols:folder-off"
+          name="material-symbols:archive"
           class="text-5xl text-30 mx-auto mb-4"
         />
         <p class="text-30">{i18n(I18nKey.noData)}</p>
@@ -70,22 +81,22 @@ function formatTag(tagList: string[]) {
   {groups.map((group, groupIndex) => {
     const collapsed = collapseAllButFirst && groupIndex > 0;
     return (
-      <div class="category-group-block" data-category={group.name} data-count={group.posts.length}>
+      <div class="category-group-block" data-year={group.year} data-count={group.posts.length}>
         <button
           type="button"
           class="category-group-toggle flex flex-row w-full items-center h-15 cursor-pointer rounded-lg
                  hover:bg-(--btn-plain-bg-hover) transition-colors group/yr"
           aria-expanded={collapsed ? "false" : "true"}
         >
-          <div class="w-[25%] md:w-[18%] transition text-2xl font-bold text-right text-75
-                      group-hover/yr:text-(--primary) truncate pr-2">
-            {group.name}
+          <div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75
+                      group-hover/yr:text-(--primary)">
+            {group.year}
           </div>
           <div class="w-[15%] md:w-[10%]">
             <div class="h-3 w-3 bg-none rounded-full outline-(--primary) mx-auto
                         -outline-offset-2 z-50 outline-3"></div>
           </div>
-          <div class="w-[60%] md:w-[72%] transition text-left text-50 flex items-center gap-2
+          <div class="w-[70%] md:w-[80%] transition text-left text-50 flex items-center gap-2
                       group-hover/yr:text-(--primary)">
             <span class="category-group-count">{group.posts.length}</span>
             {" "}

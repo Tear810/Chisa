@@ -5,8 +5,10 @@ import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getCategoryList } from "@/utils/content-utils";
 
+const categoryName = i18n(I18nKey.categories);
 const categories = await getCategoryList();
-const totalPosts = categories.reduce((sum, cat) => sum + cat.count, 0);
+const categoryPostCount =
+    categories.find((category) => category.name === categoryName)?.count ?? 0;
 ---
 
 <MainGridLayout title={i18n(I18nKey.categories)}>
@@ -16,10 +18,10 @@ const totalPosts = categories.reduce((sum, cat) => sum + cat.count, 0);
             {i18n(I18nKey.categories)}
         </div>
         <p class="text-30 text-sm">
-            {i18n(I18nKey.allCategories)} · {totalPosts} {i18n(I18nKey.postsCount)}
+            {i18n(I18nKey.allCategories)} · {categoryPostCount} {i18n(I18nKey.postsCount)}
         </p>
     </div>
 
     <!-- 分类目录：与归档页一致的分组折叠 + 文章时间线结构 -->
-    <CategoryPanel />
+    <CategoryPanel category={categoryName} />
 </MainGridLayout>
