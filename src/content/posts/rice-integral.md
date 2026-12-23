@@ -12,12 +12,6 @@ author: Tear
 sourceLink: https://zhuanlan.zhihu.com/p/2055703530330182040
 ---
 
-不管了，把图放最前面再说
-
-![文章配图 1](./images/rice-integral/01-cover.jpg)
-
----
-
 前几个月在网络上刷到这样一道题：
 
 $$
@@ -207,10 +201,6 @@ $$
 *s=2,[4]*
 
 ---
-
-![我能玩鸣潮吗QWQ](./images/rice-integral/08-meme.jpg)
-
-*我能玩鸣潮吗QWQ*
 
 ## 参考
 
