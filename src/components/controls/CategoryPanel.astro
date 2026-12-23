@@ -1,0 +1,195 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import { getSortedPostsList } from "@/utils/content-utils";
+import { isDateOnly } from "@/utils/date-utils";
+import { getPostUrlBySlug } from "@/utils/url-utils";
+
+// 分类目录：按文章分类分组，结构与归档面板保持一致（可折叠分组 + 时间线文章列表）。
+const sortedPostsList = await getSortedPostsList();
+
+// 严格按发布时间倒序，与归档页一致。
+const posts = sortedPostsList
+	.slice()
+	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+
+const timezone = siteConfig.timezone || undefined;
+const monthDayFormatter = new Intl.DateTimeFormat("en-CA", {
+	month: "2-digit",
+	day: "2-digit",
+	timeZone: timezone,
+});
+
+const grouped = new Map<string, typeof posts>();
+for (const post of posts) {
+	const name = post.data.category?.trim() || i18n(I18nKey.uncategorized);
+	if (!grouped.has(name)) grouped.set(name, []);
+	grouped.get(name)?.push(post);
+}
+
+const groups = Array.from(grouped.entries())
+	.map(([name, groupPosts]) => ({ name, posts: groupPosts }))
+	.sort(
+		(a, b) =>
+			b.posts.length - a.posts.length ||
+			a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+	);
+
+const foldArticle = siteConfig.foldArticle !== false;
+const collapseAllButFirst = foldArticle && groups.length > 1;
+
+function formatDate(date: Date) {
+	if (isDateOnly(date)) {
+		const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+		const day = String(date.getUTCDate()).padStart(2, "0");
+		return `${month}-${day}`;
+	}
+	return monthDayFormatter.format(date);
+}
+
+function formatTag(tagList: string[]) {
+	return tagList.map((t) => `#${t}`).join(" ");
+}
+---
+
+<category-panel class="card-base px-8 py-6">
+  {
+    groups.length === 0 && (
+      <div class="py-6 text-center">
+        <Icon
+          name="material-symbols:folder-off"
+          class="text-5xl text-30 mx-auto mb-4"
+        />
+        <p class="text-30">{i18n(I18nKey.noData)}</p>
+      </div>
+    )
+  }
+
+  {groups.map((group, groupIndex) => {
+    const collapsed = collapseAllButFirst && groupIndex > 0;
+    return (
+      <div class="category-group-block" data-category={group.name} data-count={group.posts.length}>
+        <button
+          type="button"
+          class="category-group-toggle flex flex-row w-full items-center h-15 cursor-pointer rounded-lg
+                 hover:bg-(--btn-plain-bg-hover) transition-colors group/yr"
+          aria-expanded={collapsed ? "false" : "true"}
+        >
+          <div class="w-[25%] md:w-[18%] transition text-2xl font-bold text-right text-75
+                      group-hover/yr:text-(--primary) truncate pr-2">
+            {group.name}
+          </div>
+          <div class="w-[15%] md:w-[10%]">
+            <div class="h-3 w-3 bg-none rounded-full outline-(--primary) mx-auto
+                        -outline-offset-2 z-50 outline-3"></div>
+          </div>
+          <div class="w-[60%] md:w-[72%] transition text-left text-50 flex items-center gap-2
+                      group-hover/yr:text-(--primary)">
+            <span class="category-group-count">{group.posts.length}</span>
+            {" "}
+            <span class="category-group-count-label">
+              {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+            </span>
+            <span class="category-group-arrow" style={collapsed ? "transform: rotate(-90deg)" : ""}>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+        </button>
+
+        <div class="category-group-content" hidden={collapsed}>
+          {group.posts.map((post) => (
+            <a
+              href={getPostUrlBySlug(post.id)}
+              aria-label={post.data.title}
+              class="category-post group btn-plain block! h-10 w-full rounded-lg hover:text-[initial]"
+            >
+              <div class="flex flex-row justify-start items-center h-full">
+                {/* date */}
+                <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
+                  {formatDate(post.data.published)}
+                </div>
+
+                {/* dot and line */}
+                <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
+                  <div class="transition-all mx-auto w-1 h-1 rounded-sm group-hover:h-5
+                              bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-(--primary)
+                              outline-4 z-50 outline-(--card-bg)
+                              group-hover:outline-(--btn-plain-bg-hover)
+                              group-active:outline-(--btn-plain-bg-active)"></div>
+                </div>
+
+                {/* post title */}
+                <div class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
+                            group-hover:translate-x-1 transition-all group-hover:text-(--primary)
+                            text-75 pr-8 whitespace-nowrap text-ellipsis overflow-hidden flex items-center gap-2">
+                  {post.data.category && (
+                    <span class="shrink-0 inline-block text-xs font-medium px-1.5 py-0.5 rounded-sm
+                                 bg-[oklch(0.95_0.025_var(--hue))] dark:bg-[oklch(0.25_0.025_var(--hue))]
+                                 text-(--primary) group-hover:bg-(--primary) group-hover:text-white!
+                                 transition-colors">
+                      {post.data.category}
+                    </span>
+                  )}
+                  <span class="truncate">{post.data.title}</span>
+                </div>
+
+                {/* tag list */}
+                <div class="hidden md:block md:w-[15%] text-left text-sm transition
+                            whitespace-nowrap text-ellipsis overflow-hidden text-30">
+                  {formatTag(post.data.tags || [])}
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    );
+  })}
+</category-panel>
+
+<style>
+  category-panel {
+    display: block;
+  }
+  .category-group-arrow {
+    display: inline-flex;
+  }
+</style>
+
+<script is:inline>
+  class CategoryPanel extends HTMLElement {
+    constructor() {
+      super();
+      if (this.dataset.initialized === "true") return;
+      this.dataset.initialized = "true";
+      this.init();
+    }
+
+    init() {
+      const toggles = Array.from(this.querySelectorAll(".category-group-toggle"));
+      for (const toggle of toggles) {
+        toggle.addEventListener("click", () => {
+          const block = toggle.closest(".category-group-block");
+          const content = block?.querySelector(".category-group-content");
+          const arrow = block?.querySelector(".category-group-arrow");
+          if (!(content instanceof HTMLElement)) return;
+
+          const willCollapse = !content.hidden;
+          content.hidden = willCollapse;
+          toggle.setAttribute("aria-expanded", willCollapse ? "false" : "true");
+          if (arrow instanceof HTMLElement) {
+            arrow.style.transform = willCollapse ? "rotate(-90deg)" : "";
+          }
+        });
+      }
+    }
+  }
+
+  if (!customElements.get("category-panel")) {
+    customElements.define("category-panel", CategoryPanel);
+  }
+</script>
