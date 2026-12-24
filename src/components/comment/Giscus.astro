@@ -1,69 +1,519 @@
 ---
 import { commentConfig } from "@/config";
+import { url } from "@/utils/url-utils";
 
 if (!commentConfig?.giscus) {
 	throw new Error("Giscus comments are not configured");
 }
 
 const giscus = commentConfig.giscus;
-const lightTheme = "light";
-const darkTheme = "dark";
+// Custom themes live on our own GitHub Pages site so Giscus can fetch them over HTTPS.
+const themeBase = new URL(url("/giscus-themes/"), Astro.site ?? "https://tear810.github.io/").toString();
+const lightTheme = `${themeBase}light-md.css`;
 ---
 
-<!-- 
-  Giscus 官方Web Component用法，兼容Astro静态输出，无需import包，无需NPM依赖！
-  参考：https://giscus.app/ 详情配置说明
--->
-<giscus-widget
-  id="comments"
-  repo={giscus.repo}
-  repoId={giscus.repoId}
-  category={giscus.category}
-  categoryId={giscus.categoryId}
-  mapping={giscus.mapping}
-  strict={giscus.strict}
-  reactionsEnabled={giscus.reactionsEnabled}
-  emitMetadata={giscus.emitMetadata}
-  inputPosition={giscus.inputPosition}
-  theme={lightTheme}
-  lang={giscus.lang}
-  loading={giscus.loading}
-/>
+<div class="giscus-shell" data-giscus-shell>
+  <div class="giscus-tools">
+    <div class="giscus-tools-title">
+      <span class="giscus-tools-mark" aria-hidden="true"></span>
+      评论设置
+    </div>
+    <div class="giscus-tools-actions">
+      <div class="giscus-font-control">
+        <span class="giscus-tool-label">字号</span>
+        <div class="giscus-font-options" role="group" aria-label="调整评论字体大小">
+          <button type="button" class="giscus-font-btn" data-giscus-font="sm" aria-pressed="false" title="小字号">小</button>
+          <button type="button" class="giscus-font-btn" data-giscus-font="md" aria-pressed="true" title="标准字号">标准</button>
+          <button type="button" class="giscus-font-btn" data-giscus-font="lg" aria-pressed="false" title="大字号">大</button>
+        </div>
+      </div>
+      <button type="button" class="giscus-upload-btn" data-giscus-upload title="图片将上传至 ImgBB，上传后自动复制 Markdown">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <path d="m21 15-5-5L5 21"></path>
+        </svg>
+        <span data-giscus-upload-label>上传图片</span>
+      </button>
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" data-giscus-file hidden />
+    </div>
+  </div>
 
-<script is:inline define:vars={{ lightTheme, darkTheme }}>
-  const requestedPath = new URLSearchParams(window.location.search).get("path");
-  const widget = document.querySelector("giscus-widget");
-  if (requestedPath && widget) {
-    widget.setAttribute("mapping", "specific");
-    widget.setAttribute("term", requestedPath);
+  <p class="giscus-upload-status" data-giscus-status role="status" aria-live="polite" hidden></p>
+
+  <div class="giscus-upload-result" data-giscus-result hidden>
+    <img class="giscus-upload-preview" data-giscus-preview alt="已上传图片预览" />
+    <p class="giscus-upload-message" data-giscus-message></p>
+    <button type="button" class="giscus-copy-btn" data-giscus-copy>复制 Markdown</button>
+  </div>
+
+  <!-- 参考 https://giscus.app/zh-CN 的官方 Web Component 用法 -->
+  <giscus-widget
+    id="comments"
+    repo={giscus.repo}
+    repoId={giscus.repoId}
+    category={giscus.category}
+    categoryId={giscus.categoryId}
+    mapping={giscus.mapping}
+    strict={giscus.strict}
+    reactionsEnabled={giscus.reactionsEnabled}
+    emitMetadata={giscus.emitMetadata}
+    inputPosition={giscus.inputPosition}
+    theme={lightTheme}
+    lang={giscus.lang}
+    loading={giscus.loading}
+  />
+</div>
+
+<style>
+  .giscus-shell {
+    --gt-accent: #b44770;
+    --gt-accent-bright: #df789e;
+    --gt-soft: #fff3f8;
+    --gt-soft-hover: #ffe7f0;
+    --gt-border: #efd7e0;
+    --gt-border-strong: #e7bccf;
+    --gt-text: #684354;
+    --gt-muted: #a17d8e;
+    --gt-on-accent: #ffffff;
+    --gt-shadow: 0 5px 14px rgba(188, 77, 119, 0.18);
+    --gt-focus: rgba(226, 123, 159, 0.45);
   }
 
-  import("https://esm.sh/giscus");
+  :global(.dark) .giscus-shell {
+    --gt-accent: #f4a1c0;
+    --gt-accent-bright: #e58aad;
+    --gt-soft: #34232d;
+    --gt-soft-hover: #452d3a;
+    --gt-border: #4a323e;
+    --gt-border-strong: #734b5e;
+    --gt-text: #ecd5e0;
+    --gt-muted: #bf9dad;
+    --gt-on-accent: #24131c;
+    --gt-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+    --gt-focus: rgba(240, 142, 179, 0.5);
+  }
 
-  function updateGiscusTheme() {
-    const isDark = document.documentElement.classList.contains('dark');
-    const theme = isDark ? darkTheme : lightTheme;
-    if (widget) {
-      widget.setAttribute('theme', theme);
+  .giscus-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 0.9rem;
+    margin-bottom: 0.95rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--gt-border);
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, var(--gt-soft) 0%, transparent 82%);
+  }
+
+  .giscus-tools-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--gt-text);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+  }
+
+  .giscus-tools-mark {
+    display: inline-block;
+    width: 3px;
+    height: 0.95rem;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, var(--gt-accent-bright), transparent);
+  }
+
+  .giscus-tools-actions,
+  .giscus-font-control,
+  .giscus-font-options {
+    display: flex;
+    align-items: center;
+  }
+
+  .giscus-tools-actions {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-left: auto;
+  }
+
+  .giscus-font-control {
+    gap: 0.45rem;
+  }
+
+  .giscus-tool-label {
+    color: var(--gt-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .giscus-font-options {
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--gt-soft);
+  }
+
+  .giscus-font-btn {
+    appearance: none;
+    padding: 0.27rem 0.62rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gt-muted);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .giscus-font-btn:hover {
+    color: var(--gt-accent);
+  }
+
+  .giscus-font-btn[aria-pressed="true"] {
+    background: var(--gt-on-accent);
+    color: var(--gt-accent);
+    box-shadow: 0 2px 7px rgba(164, 62, 101, 0.12);
+  }
+
+  :global(.dark) .giscus-font-btn[aria-pressed="true"] {
+    background: #4d303f;
+    color: #ffd8e8;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .giscus-upload-btn,
+  .giscus-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    appearance: none;
+    border-radius: 999px;
+    font-family: inherit;
+    font-weight: 650;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+
+  .giscus-upload-btn {
+    padding: 0.36rem 0.78rem;
+    border: 1px solid var(--gt-border-strong);
+    background: var(--gt-soft);
+    color: var(--gt-accent);
+    font-size: 0.78rem;
+  }
+
+  .giscus-upload-btn:hover:not(:disabled) {
+    background: var(--gt-accent-bright);
+    border-color: transparent;
+    color: var(--gt-on-accent);
+    box-shadow: var(--gt-shadow);
+    transform: translateY(-1px);
+  }
+
+  .giscus-upload-btn:disabled {
+    cursor: wait;
+    opacity: 0.6;
+  }
+
+  .giscus-font-btn:focus-visible,
+  .giscus-upload-btn:focus-visible,
+  .giscus-copy-btn:focus-visible {
+    outline: 2px solid var(--gt-focus);
+    outline-offset: 2px;
+  }
+
+  .giscus-upload-status {
+    margin: -0.25rem 0 0.8rem;
+    padding: 0 0.35rem;
+    color: var(--gt-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  .giscus-upload-status[data-state="error"] {
+    color: #c14e67;
+  }
+
+  :global(.dark) .giscus-upload-status[data-state="error"] {
+    color: #ff9fb7;
+  }
+
+  .giscus-upload-result {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.8rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px dashed var(--gt-border-strong);
+    border-radius: 0.9rem;
+    background: var(--gt-soft);
+  }
+
+  .giscus-upload-status[hidden],
+  .giscus-upload-result[hidden] {
+    display: none !important;
+  }
+
+  .giscus-upload-preview {
+    flex: none;
+    width: 3.35rem;
+    height: 3.35rem;
+    border-radius: 0.65rem;
+    object-fit: cover;
+    background: var(--gt-border);
+    box-shadow: 0 3px 9px rgba(95, 38, 58, 0.12);
+  }
+
+  .giscus-upload-message {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--gt-text);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .giscus-copy-btn {
+    flex: none;
+    padding: 0.3rem 0.68rem;
+    border: 1px solid var(--gt-border-strong);
+    background: transparent;
+    color: var(--gt-accent);
+    font-size: 0.74rem;
+  }
+
+  .giscus-copy-btn:hover {
+    background: var(--gt-soft-hover);
+  }
+
+  @media (max-width: 480px) {
+    .giscus-tools {
+      align-items: flex-start;
+    }
+
+    .giscus-tools-actions {
+      width: 100%;
+      justify-content: space-between;
+      margin-left: 0;
+    }
+
+    .giscus-upload-result {
+      flex-wrap: wrap;
+    }
+
+    .giscus-upload-message {
+      flex-basis: calc(100% - 4.4rem);
+    }
+
+    .giscus-copy-btn {
+      margin-left: 4.05rem;
     }
   }
+</style>
 
-  // Initial update
-  updateGiscusTheme();
+<script is:inline define:vars={{ themeBase }}>
+  (() => {
+    if (typeof window.__giscusUiCleanup === "function") {
+      window.__giscusUiCleanup();
+    }
 
-  // Clean up previous observer if exists
-  if (window.giscusThemeObserver) {
-    window.giscusThemeObserver.disconnect();
-  }
+    const shell = document.querySelector("[data-giscus-shell]");
+    const widget = shell ? shell.querySelector("giscus-widget") : document.querySelector("giscus-widget");
+    if (!shell || !widget) return;
 
-  // Create new observer
-  window.giscusThemeObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-        updateGiscusTheme();
+    const root = document.documentElement;
+    const sizes = ["sm", "md", "lg"];
+    const storageKey = "chisa-giscus-font-size";
+    let fontSize = "md";
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (sizes.includes(saved)) fontSize = saved;
+    } catch (_) {}
+
+    const requestedPath = new URLSearchParams(window.location.search).get("path");
+    if (requestedPath) {
+      widget.setAttribute("mapping", "specific");
+      widget.setAttribute("term", requestedPath);
+    }
+
+    import("https://esm.sh/giscus");
+
+    const fontButtons = Array.from(shell.querySelectorAll("[data-giscus-font]"));
+    const updateTheme = () => {
+      const mode = root.classList.contains("dark") ? "dark" : "light";
+      widget.setAttribute("theme", `${themeBase}${mode}-${fontSize}.css`);
+      fontButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.giscusFont === fontSize));
+      });
+    };
+
+    const onFontClick = (event) => {
+      const size = event.currentTarget.dataset.giscusFont;
+      if (!sizes.includes(size)) return;
+      fontSize = size;
+      try {
+        localStorage.setItem(storageKey, size);
+      } catch (_) {}
+      updateTheme();
+    };
+    fontButtons.forEach((button) => button.addEventListener("click", onFontClick));
+    updateTheme();
+
+    const themeObserver = new MutationObserver((mutations) => {
+      if (mutations.some((mutation) => mutation.type === "attributes" && mutation.attributeName === "class")) {
+        updateTheme();
       }
     });
-  });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ["class"] });
 
-  window.giscusThemeObserver.observe(document.documentElement, { attributes: true });
+    // ── 图片上传：上传到 ImgBB 后复制 Markdown，用户可直接在 Giscus 输入框粘贴 ──
+    const uploadButton = shell.querySelector("[data-giscus-upload]");
+    const uploadLabel = shell.querySelector("[data-giscus-upload-label]");
+    const fileInput = shell.querySelector("[data-giscus-file]");
+    const status = shell.querySelector("[data-giscus-status]");
+    const result = shell.querySelector("[data-giscus-result]");
+    const preview = shell.querySelector("[data-giscus-preview]");
+    const message = shell.querySelector("[data-giscus-message]");
+    const copyButton = shell.querySelector("[data-giscus-copy]");
+    let lastMarkdown = "";
+    let uploading = false;
+    let copyResetTimer = 0;
+
+    const setStatus = (text, state = "") => {
+      status.textContent = text;
+      status.dataset.state = state;
+      status.hidden = !text;
+    };
+
+    const copyText = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        try {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.left = "-9999px";
+          helper.style.top = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          return copied;
+        } catch (_) {
+          return false;
+        }
+      }
+    };
+
+    const copyMarkdown = async () => {
+      if (!lastMarkdown) return false;
+      const copied = await copyText(lastMarkdown);
+      if (copyButton) {
+        window.clearTimeout(copyResetTimer);
+        copyButton.textContent = copied ? "已复制 ✓" : "请手动复制";
+        copyResetTimer = window.setTimeout(() => {
+          copyButton.textContent = "复制 Markdown";
+        }, 2000);
+      }
+      return copied;
+    };
+
+    const onUploadClick = () => {
+      if (!uploading) fileInput.click();
+    };
+
+    const onCopyClick = () => {
+      copyMarkdown();
+    };
+
+    const onFileChange = async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        result.hidden = true;
+        setStatus("请选择图片文件（支持 PNG、JPG、WebP、GIF、AVIF）。", "error");
+        fileInput.value = "";
+        return;
+      }
+      if (file.size > 32 * 1024 * 1024) {
+        result.hidden = true;
+        setStatus("图片不能超过 32 MB，请压缩后再上传。", "error");
+        fileInput.value = "";
+        return;
+      }
+
+      uploading = true;
+      uploadButton.disabled = true;
+      uploadButton.setAttribute("aria-busy", "true");
+      uploadLabel.textContent = "上传中…";
+      result.hidden = true;
+      setStatus("正在上传图片，请稍候…");
+
+      try {
+        const form = new FormData();
+        form.append("source", file, file.name || "image.png");
+        form.append("type", "file");
+        form.append("action", "upload");
+        form.append("timestamp", String(Date.now()));
+        const response = await fetch("https://imgbb.com/json", {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: form,
+        });
+        if (!response.ok) throw new Error(`Upload failed: ${response.status}`);
+        const payload = await response.json();
+        const imageUrl = payload && payload.success && payload.image && payload.image.url;
+        if (!imageUrl) throw new Error("No image URL returned");
+        const parsedUrl = new URL(imageUrl, "https://imgbb.com");
+        if (parsedUrl.protocol !== "https:") throw new Error("Unexpected image URL");
+
+        const alt = (file.name.replace(/\.[^.]+$/, "").replace(/[\\[\]]/g, "").trim() || "图片").slice(0, 100);
+        lastMarkdown = `![${alt}](${parsedUrl.href})`;
+        preview.src = parsedUrl.href;
+        preview.alt = `已上传图片：${alt}`;
+        result.hidden = false;
+        setStatus("");
+        const copied = await copyMarkdown();
+        message.textContent = copied
+          ? "图片已上传并复制 Markdown，去评论区按 Ctrl+V 粘贴即可。"
+          : "图片已上传。请点击右侧按钮复制 Markdown，再到评论区粘贴。";
+      } catch (error) {
+        console.error("[giscus-upload]", error);
+        result.hidden = true;
+        setStatus("图片上传失败，请检查网络后重试；也可以直接粘贴图片链接。", "error");
+      } finally {
+        uploading = false;
+        uploadButton.disabled = false;
+        uploadButton.removeAttribute("aria-busy");
+        uploadLabel.textContent = "上传图片";
+        fileInput.value = "";
+      }
+    };
+
+    uploadButton.addEventListener("click", onUploadClick);
+    fileInput.addEventListener("change", onFileChange);
+    copyButton.addEventListener("click", onCopyClick);
+
+    window.__giscusUiCleanup = () => {
+      themeObserver.disconnect();
+      fontButtons.forEach((button) => button.removeEventListener("click", onFontClick));
+      uploadButton.removeEventListener("click", onUploadClick);
+      fileInput.removeEventListener("change", onFileChange);
+      copyButton.removeEventListener("click", onCopyClick);
+      window.clearTimeout(copyResetTimer);
+      delete window.__giscusUiCleanup;
+    };
+  })();
 </script>
