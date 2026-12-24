@@ -9,7 +9,7 @@ if (!commentConfig?.giscus) {
 const giscus = commentConfig.giscus;
 // Custom themes live on our own GitHub Pages site so Giscus can fetch them over HTTPS.
 const themeBase = new URL(url("/giscus-themes/"), Astro.site ?? "https://tear810.github.io/").toString();
-const lightTheme = `${themeBase}light-md.css`;
+const lightTheme = `${themeBase}embedded/light-md-72.css`;
 ---
 
 <div class="giscus-shell" data-giscus-shell>
@@ -67,6 +67,7 @@ const lightTheme = `${themeBase}light-md.css`;
 
 <style>
   .giscus-shell {
+    position: relative;
     --gt-accent: #b44770;
     --gt-accent-bright: #df789e;
     --gt-soft: #fff3f8;
@@ -100,11 +101,25 @@ const lightTheme = `${themeBase}light-md.css`;
     align-items: center;
     justify-content: space-between;
     gap: 0.55rem 0.9rem;
-    margin-bottom: 0.95rem;
+    position: absolute;
+    top: var(--giscus-overlay-top, 149.8px);
+    right: 10px;
+    left: 10px;
+    z-index: 20;
+    width: auto;
+    margin-bottom: 0;
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--gt-border);
     border-radius: 0.9rem;
     background: linear-gradient(135deg, var(--gt-soft) 0%, transparent 82%);
+  }
+
+  .giscus-shell > .giscus-tools {
+    visibility: hidden;
+  }
+
+  .giscus-shell[data-giscus-ready="true"] > .giscus-tools {
+    visibility: visible;
   }
 
   .giscus-tools-title {
@@ -344,15 +359,68 @@ const lightTheme = `${themeBase}light-md.css`;
       widget.setAttribute("term", requestedPath);
     }
 
-    import("https://esm.sh/giscus");
+    const giscusModule = import("https://esm.sh/giscus");
+
+    // Giscus renders its editor inside a cross-origin iframe. Keep the toolbar visually
+    // inside the editor box by positioning it over the top of that box and reserving
+    // matching space in the custom theme. Offsets differ when the small header wraps.
+    const overlayOffsets = {
+      sm: { narrow: 157.17, wide: 137.56, threshold: 284 },
+      md: { narrow: 171.8, wide: 149.8, threshold: 311 },
+      lg: { narrow: 193.63, wide: 168.02, threshold: 364 },
+    };
+
+    const tools = shell.querySelector(".giscus-tools");
+    const toolbarInsetTop = 8;
+    let themePad = 0;
+
+    // Reserve enough room above Giscus' tabs for the overlaid toolbar. Toolbar wrapping
+    // differs between viewport sizes, so select a matching generated theme variant.
+    const reservePadForToolbar = () => {
+      const height = tools ? tools.getBoundingClientRect().height : 53.44;
+      return Math.max(64, Math.min(140, Math.ceil((height + toolbarInsetTop + 8) / 4) * 4));
+    };
+
+    const syncThemeToLayout = () => {
+      const pad = reservePadForToolbar();
+      if (pad === themePad) return;
+      themePad = pad;
+      const mode = root.classList.contains("dark") ? "dark" : "light";
+      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${pad}.css`);
+    };
+
+    const positionToolbar = () => {
+      syncThemeToLayout();
+      const iframe = widget.shadowRoot && widget.shadowRoot.querySelector("iframe");
+      if (!iframe) return;
+      const frameRect = iframe.getBoundingClientRect();
+      if (!frameRect.width) return;
+      const preset = overlayOffsets[fontSize] || overlayOffsets.md;
+      const insideTop = frameRect.width <= preset.threshold ? preset.narrow : preset.wide;
+      const shellRect = shell.getBoundingClientRect();
+      shell.style.setProperty("--giscus-overlay-top", `${(frameRect.top - shellRect.top + insideTop + toolbarInsetTop).toFixed(2)}px`);
+      shell.dataset.giscusReady = "true";
+    };
+
+    const positionObserver = new ResizeObserver(() => positionToolbar());
+    positionObserver.observe(shell);
+    window.addEventListener("resize", positionToolbar);
+    giscusModule.then(() => {
+      positionToolbar();
+      requestAnimationFrame(positionToolbar);
+      window.setTimeout(positionToolbar, 350);
+      window.setTimeout(positionToolbar, 1200);
+    }).catch(() => {});
 
     const fontButtons = Array.from(shell.querySelectorAll("[data-giscus-font]"));
     const updateTheme = () => {
       const mode = root.classList.contains("dark") ? "dark" : "light";
-      widget.setAttribute("theme", `${themeBase}${mode}-${fontSize}.css`);
+      themePad = reservePadForToolbar();
+      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${themePad}.css`);
       fontButtons.forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.giscusFont === fontSize));
       });
+      positionToolbar();
     };
 
     const onFontClick = (event) => {
@@ -508,6 +576,8 @@ const lightTheme = `${themeBase}light-md.css`;
 
     window.__giscusUiCleanup = () => {
       themeObserver.disconnect();
+      positionObserver.disconnect();
+      window.removeEventListener("resize", positionToolbar);
       fontButtons.forEach((button) => button.removeEventListener("click", onFontClick));
       uploadButton.removeEventListener("click", onUploadClick);
       fileInput.removeEventListener("change", onFileChange);

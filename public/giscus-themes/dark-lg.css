@@ -319,3 +319,9 @@ main {
   border-left-color: var(--giscus-accent) !important;
   color: var(--giscus-muted) !important;
 }
+
+
+/* ── Embedded comment settings bar ── */
+.gsc-comment-box {
+  padding-top: 4.25rem !important;
+}
