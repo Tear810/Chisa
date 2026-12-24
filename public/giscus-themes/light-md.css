@@ -325,3 +325,13 @@ main {
 .gsc-comment-box {
   padding-top: 4.25rem !important;
 }
+
+/* Disable comment-count and timestamp links; keep their text. */
+.gsc-comments-count > a,
+.gsc-comment-header .gsc-comment-author > a:not(.gsc-comment-author-avatar) {
+  pointer-events: none !important;
+  cursor: default !important;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  outline: none !important;
+}
