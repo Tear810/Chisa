@@ -135,7 +135,7 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:book-2-rounded",
 	},
 	Tags: {
-		name: "C",
+		name: "领域",
 		url: "/tags/",
 		icon: "material-symbols:tag-rounded",
 	},

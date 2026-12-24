@@ -22,7 +22,7 @@ export const zh_CN: Translation = {
 	[Key.navLinks]: "链接",
 	[Key.all]: "全部",
 
-	[Key.tags]: "C",
+	[Key.tags]: "领域",
 	[Key.categories]: "哲学",
 	[Key.allCategories]: "全部分类",
 	[Key.allTags]: "全部标签",
