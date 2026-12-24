@@ -3,3 +3,13 @@
 .gsc-comment-box {
   padding-top: 128px !important;
 }
+
+/* Keep count and timestamp as plain text even with stale base-CSS caches. */
+.gsc-comments-count > a,
+.gsc-comment-header .gsc-comment-author > a:not(.gsc-comment-author-avatar) {
+  pointer-events: none !important;
+  cursor: default !important;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  outline: none !important;
+}

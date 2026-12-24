@@ -9,7 +9,7 @@ if (!commentConfig?.giscus) {
 const giscus = commentConfig.giscus;
 // Custom themes live on our own GitHub Pages site so Giscus can fetch them over HTTPS.
 const themeBase = new URL(url("/giscus-themes/"), Astro.site ?? "https://tear810.github.io/").toString();
-const lightTheme = `${themeBase}embedded/light-md-72.css`;
+const lightTheme = `${themeBase}embedded/light-md-72.css?v=2`;
 ---
 
 <div class="giscus-shell" data-giscus-shell>
@@ -386,7 +386,7 @@ const lightTheme = `${themeBase}embedded/light-md-72.css`;
       if (pad === themePad) return;
       themePad = pad;
       const mode = root.classList.contains("dark") ? "dark" : "light";
-      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${pad}.css`);
+      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${pad}.css?v=2`);
     };
 
     const positionToolbar = () => {
@@ -416,7 +416,7 @@ const lightTheme = `${themeBase}embedded/light-md-72.css`;
     const updateTheme = () => {
       const mode = root.classList.contains("dark") ? "dark" : "light";
       themePad = reservePadForToolbar();
-      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${themePad}.css`);
+      widget.setAttribute("theme", `${themeBase}embedded/${mode}-${fontSize}-${themePad}.css?v=2`);
       fontButtons.forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.giscusFont === fontSize));
       });
