@@ -7,12 +7,21 @@ import { getSortedPostsList } from "@/utils/content-utils";
 import { isDateOnly } from "@/utils/date-utils";
 import { getPostUrlBySlug, url } from "@/utils/url-utils";
 
+interface Props {
+	category?: string;
+}
+
+const { category } = Astro.props;
+
 // 归档列表：全量按年分组，服务端渲染。筛选（?tag=/?category=/?uncategorized）
 // 与年份折叠由客户端脚本处理——数据本身在构建期已全部就绪。
 const sortedPostsList = await getSortedPostsList();
 
 // 严格按发布时间倒序（不受置顶影响），镜像原 Svelte 版行为
+// 传入 category 时，只保留该分类的文章；分组与折叠逻辑与全量归档完全一致。
+const targetCategory = category?.trim();
 const posts = sortedPostsList
+	.filter((post) => !targetCategory || (post.data.category || "").trim() === targetCategory)
 	.slice()
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
@@ -78,6 +87,7 @@ const foldOnFilter = collapseAllButFirst;
 <archive-panel
   class="card-base px-8 py-6"
   data-fold={foldOnFilter ? "true" : "false"}
+  data-fixed-category={targetCategory || ""}
 >
   {/* 筛选头部：默认隐藏，客户端在有筛选时填充并显示 */}
   <div id="archive-filter-header" class="mb-5 hidden">
@@ -206,7 +216,8 @@ const foldOnFilter = collapseAllButFirst;
     }
 
     init() {
-      const params = new URLSearchParams(window.location.search);
+      // 固定分类页只展示服务端筛好的文章，不让 URL 查询参数再次筛选。
+      const params = new URLSearchParams(this.dataset.fixedCategory ? "" : window.location.search);
       const tags = params.has("tag") ? params.getAll("tag") : [];
       const categories = params.has("category") ? params.getAll("category") : [];
       const uncategorized = params.get("uncategorized");

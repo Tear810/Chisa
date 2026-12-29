@@ -1,5 +1,5 @@
 ---
-import CategoryPanel from "@/components/controls/CategoryPanel.astro";
+import ArchivePanel from "@/components/controls/ArchivePanel.astro";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -22,6 +22,6 @@ const categoryPostCount =
         </p>
     </div>
 
-    <!-- 分类目录：与归档页一致的分组折叠 + 文章时间线结构 -->
-    <CategoryPanel category={categoryName} />
+    <!-- 与“唯一の净土”共用同一个归档面板，只按“哲学”分类筛选文章 -->
+    <ArchivePanel category={categoryName} />
 </MainGridLayout>
